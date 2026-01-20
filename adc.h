@@ -6,7 +6,7 @@
 
 #define		ADSMP		8
 #define		ADMXC		7
-#define		ADMAXST		7
+#define		ADMAXST		8
 
 
 // ADC State
@@ -19,6 +19,7 @@
 #define		ADRMUX		5
 #define		ADRGND		6
 #define		ADCCPL		7
+#define		ADCRDY		8
 
 
 

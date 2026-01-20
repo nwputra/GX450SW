@@ -27,6 +27,7 @@ void DSdata( unsigned char dta );
 void DSprnum(uint16_t x, uint8_t decimal, uint8_t idx );
 void DSbar(uint8_t bar);
 void DScginit();
+void DSbusy();
 void DSshowbar(uint16_t Fwd, uint16_t Rev);
 void DSstrpr( const char *ptr );
 #endif

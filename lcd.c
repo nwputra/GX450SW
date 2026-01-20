@@ -120,7 +120,8 @@ void DScmd( unsigned char cmd  )
 	sei();
 
 	/* Delay 5mS, we do not read BUSY flag here */
-	delayMS( 5 );
+	// delayMS( 5 );
+	DSbusy();
 }
 
 
@@ -164,7 +165,8 @@ void DSdata( unsigned char dta )
 	sei();
 
 	/* Delay 5mS, we do not read BUSY flag here */
-	delayMS( 5 );
+	// delayMS( 5 );
+	DSbusy();
 }
 
 
@@ -181,6 +183,37 @@ void DSstrpr( const char *ptr )
 	}
 }
 
+
+
+void DSbusy( void )
+{
+	unsigned char LCDstatus;
+
+	cli();
+	lcdt = 0xF0 | DSRW;					// DSRS = 0 (Command Mode), DSRW = 1 (Read Mode), DSEN = 0
+	I2CwrData( LCDADDR, lcdt );				// Set high nibble HIGH
+
+	while( 1 )
+	{
+		I2CwrData( LCDADDR, lcdt | DSEN );		// Set EN HIGH
+		LCDstatus = 0xFF & I2CrdData( LCDADDR );	// Read Busy Flag and Address Counter
+		I2CwrData( LCDADDR, lcdt );			//
+
+		I2CwrData( LCDADDR, lcdt | DSEN );		// Set EN HIGH 
+		I2CrdData( LCDADDR );				// Read remaining of Address Counter but just discard it
+		I2CwrData( LCDADDR, lcdt);			//
+
+		if( (LCDstatus & 0x80) == 0 )
+		{
+			// No longer busy
+			break;
+		}
+	}
+
+	lcdt = lcdt & ~DSRW;
+	I2CwrData( LCDADDR, lcdt );				// RW back to write mode (DSRW = 0)
+	sei();
+}
 
 
 

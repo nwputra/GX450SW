@@ -3,6 +3,8 @@
 
 void AMPprocCtrl( void );
 void AMPproc();
+void AMPdsupd();
+void AMPcalc();
 void AMPtmrhdlr();
 
 

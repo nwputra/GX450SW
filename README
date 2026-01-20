@@ -1,0 +1,83 @@
+RF Amplifier Controller
+=======================
+
+Features :
+
+- 6 Bands selector
+- Analog Power and SWR display
+- 16x2 LCD Display
+- Temperature Monitor
+- SWR Protection
+- Overheat Protection
+- ALC
+- Power calibration using lookup table
+- LED Operation indicators
+	- STBY 
+	- OPER
+	- ON AIR
+	- BAND 80/40/20
+
+
+
+Update 29 Dec 2023
+------------------
+FWD and REF linearization table is now in FLASH to accomodate more resolution.
+With drawbacks that calibration will have to rewrite the entire FLASH.
+
+FWD power is peak hold now and decay slowly.
+
+
+
+Update 30 July 2024
+-------------------
+Change the LCD Bar algorithm to make it faster update.
+Strip unnecessary codes.
+
+
+73 DE YB1NWP
+
+
+
+PTT --> INT0 --> TX1 --> timer delay --> TX2 -->
+
+Update 13-Sept-2024
+===================
+
+Fix RESET button not responsive when FAULT
+
+
+
+Update 09-Dec-2024
+===================
+
+CPU changed to ATMEGA8A
+
+
+
+Update 10-Feb-2025
+===================
+
+Add Fan control using TXD and RXD pins (define in header.h and ampctrl.c). 
+Duty cycle is controlled using timer based on temperature reading at timer.c.
+
+Below 40C:
+	OPER : Rear fan runs at 50%, Front fan OFF
+	STBY : All fans OFF
+
+Above 40C and below 58C:
+	OPER : Both Front and Rear fans run between 50% to 90% duty cycle
+	STBY : same as above
+
+Above 58C:
+	OPER : Both Front and Read fans run at 100% duty cycle
+	STBY : same as above
+
+
+
+Update 10-Oct-2025
+==================
+
+Modify the ampctrl loop and ampproc to be more readable logic and efficient.
+Add LCD BUSY status checking and use it instead of fixed delay. This improve LCD speed and better refresh rate.
+
+

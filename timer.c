@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "timer.h"
 #include "ampproc.h"
+#include "keyboard.h"
 #include "adc.h"
 
 #include <util/delay.h>
@@ -19,19 +20,20 @@
 ; Created	: no record
 ; Last Update   : Nov 8-2010  - Initial work on CTC2
 ;		: Sept 4-2022 - Adapt for ATMEGA 168
+;		: Dec 9-2024  - Back to ATMEGA8
 */
 void TMtmr2init()
 {
-   	TCCR2A 	= (1 << COM2A0) | (1 << WGM21);			// Configure timer 2 as CTC
-								// With toggle OC2A on compare match
+   	TCCR2 	= (1 << COM20) | (1 << WGM21);			// Configure timer 2 as CTC
+								// With toggle OC2 on compare match
 								// For charge pump generator, generating 500Hz signal
 
-	TCCR2B	= (1 << CS22) | (1 << CS21);			// Timer at CLKio/256 (CS22:CS21:CS20 = 110)
+	TCCR2  |= (1 << CS22) | (1 << CS21); 			// Timer at CLKio/256 (CS22:CS21:CS20 = 110)
 								// WGM21:WGM20 = 10 -> CTC Mode
 
-   	TIMSK2 	|= (1 << OCIE2A); 				// Enable CTC Timer 2A interrupt
+   	TIMSK  |= (1 << OCIE2); 				// Enable CTC Timer 2 interrupt
 
-	OCR2A    = 62;						// Set CTC compare value
+   	OCR2	= 62;	 					// Set CTC compare value 
 								// 16MHz / 256 = 62500 Hz = 16 uS
 								// 1mS = 1000uS = 62.5 * 16uS
 								// Use 62 * 16uS =  992uS period x 1
@@ -67,7 +69,7 @@ void TMtmr2init()
 ;			: No longer using ISR( TIMER2_OVF_vect )
 ;
 */
-ISR( TIMER2_COMPA_vect )
+ISR( TIMER2_COMP_vect )
 {
 	// When TMcnt has reach 1, adjust the reload value
 	// and restore back otherwise
@@ -75,11 +77,11 @@ ISR( TIMER2_COMPA_vect )
 	if( ++TMcnt > 0 )
 	{
 		TMcnt = 0;
-		OCR2A = 63;
+		OCR2 = 63;
 	}
 	else
 	{
-		OCR2A = 62;
+		OCR2 = 62;
 	}
 
 
@@ -96,11 +98,25 @@ ISR( TIMER2_COMPA_vect )
 	{
 		if( --TMdtc == 0 )
 		{
-			// Fan off
-			//
-			PORTD &= ~((1 << FFAN) | (1 << RFAN));
+		        // Fan off
+		        //
+		        PORTD &= ~((1 << FFAN) | (1 << RFAN));
 		}
 	}
+
+
+	// Periodic 5mS timer
+	if( TMtick > 0 )
+	{
+		if( --TMtick == 0 )
+		{
+			// Timer expires, set flag
+			// sema |= SMTICK;
+			AMPproc();
+			TMtick = 5;
+		}
+	}
+
 
 	/* Refresh speed every 20mS */
 	if( (-- OSALCTR) == 0 )
@@ -113,19 +129,15 @@ ISR( TIMER2_COMPA_vect )
 		{
 			TMsec = 50;				// Prescale to 1 Second
 
-                        if( TMtimer[0] )			// Timer 0
-                        {
+			if( TMtimer[0] )
+			{
 				// Timer 0
 				if( --TMtimer[0] == 0 )
 				{
-					// User timer expired
-					// Set mFWD and mREF
-					mFWD = pFWD;
-					mREF = pREF;
+					// Nothing
 				}
 			}
 		}
-
 
 		// Fan control
 		//
@@ -142,8 +154,8 @@ ISR( TIMER2_COMPA_vect )
 			//
 			if( Temp > 550 ) 
 			{
-				// Full speed
-				//
+			        // Full speed
+			        //
 				TMdtc = 39;
 			}
 			else if( Temp > 380 )
@@ -155,32 +167,22 @@ ISR( TIMER2_COMPA_vect )
 			{
 				// Fan on
 				//
-				PORTD |= ((1 << FFAN) | (1 << RFAN));
+		       		PORTD |= ((1 << FFAN) | (1 << RFAN));
 			}
-			else if( OSstate == OPER || OSstate == TX2 )
+			else if( OSstate != STBY )
 			{
-				// Make rear fan 50% duty
-				// when temperature is below threshold
+				// Control only Rear fan when not in Stand by mode
 				PORTD ^= (1 << RFAN);
-			}
-			else
-			{
-				// Make sure all fans are off
-				PORTD &= ~((1 << FFAN) | (1 << RFAN));
+
+
+
+
+
+
 			}
 		}
 	}
 
-	// Periodic timer
-	if( TMtick > 0 )
-	{
-		if( --TMtick == 0 )
-		{
-			// Timer expires, set flag
-			sema |= SMTICK;
-			TMtick = 5;
-		}
-	}
 
 	// User delay timer
 	if( TMdelay )
@@ -193,7 +195,7 @@ ISR( TIMER2_COMPA_vect )
 		}
 	}
 
-	TIFR2 = (1 << OCF2A);				// Timer2 INT Flag Reg: Clear Timer Compare Flag
+	TIFR = (1 << OCF2);				// Timer2 INT Flag Reg: Clear Timer Compare Flag
 }
 
 
