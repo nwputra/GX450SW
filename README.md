@@ -1,5 +1,5 @@
 # Source code for GX-450 Amplifier Controller
-# Using ATMEGA328
+# Using ATMEGA8
 #
 Features:
 1. 3 Band selector switch
