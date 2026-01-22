@@ -112,14 +112,11 @@ void ADCinit( void )
 	ADCSRA	 = ((1 << ADPS2) | (1 << ADPS1));						// 64 prescale for 12Mhz (ATMEGA8)
 	ADCSRA	|= ((1 << ADEN)  | (1 << ADIE)  | (1 << ADIF));					// Enable the ADC with Interrupt
 
-	// Start ADC
-	ADCSRA  |= (1<<ADSC);
-
 	// Copy EEPROM variables
 	ADbgv = eeprom_read_word( &EEbgv );
 	ADbdd = eeprom_read_byte( &EEbdd );
 
-	// Set ADC State
+	// ADC Ready
 	ADstate = ADIDLE;
 }
 
@@ -235,7 +232,7 @@ void ADCproc( void )
 		case ADSTART :	// Start from the beginning
 				ADmux	= 	0;
 				ADidx	=	0;
-				ADMUX	=	0;
+				ADMUX	=	(1 << REFS0);
 				ADsum[ 0 ] = 	0;
 
 				// Ready for first sample 
@@ -285,7 +282,7 @@ void ADCproc( void )
 				ADref = (unsigned int)(1023L * ADbgv * ADSMP / ADsum[6]);
 
 				// Temperature approximation. Temp holds 10x the actual temperature value.
-				Temp  = 1220 - ADsum[2]/ADSMP;
+				Temp  = 1210 - ADsum[2]/ADSMP;
 
 				// Compute from measurement of analog inputs
 				vFWD  = (unsigned int)(1L * ADref * ADsum[0] / ADSMP / 1023);
@@ -293,12 +290,9 @@ void ADCproc( void )
 				// 16 = 1024 / 64
 				vBDT  = (unsigned int)(1L * ADref * ADsum[4] / ADSMP / 16 / ADbdd);	
 				vINP  = (unsigned int)(1L * ADref * ADsum[5] / ADSMP / 1023);
-				break;
 
-
-		case ADIDLE :	// Completed
-				// Start the conversion
-				ADstate = ADSTART;
+				// Conversion data is ready
+				ADstate = ADCRDY;
 				break;
 	}
 }

@@ -29,4 +29,5 @@ void DSbar(uint8_t bar);
 void DScginit();
 void DSshowbar(uint16_t Fwd, uint16_t Rev);
 void DSstrpr( const char *ptr );
+void DSbusy( void );
 #endif

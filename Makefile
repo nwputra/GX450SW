@@ -7,8 +7,8 @@
 # License: GNU GPL v2 (see License.txt), GNU GPL v3 or proprietary (CommercialLicense.txt)
 # This Revision: $Id$
 
-DEVICE  = atmega168
-CPU	= m168p
+DEVICE  = atmega328
+CPU	= m328p
 F_CPU   = 16000000	# in Hz
 
 

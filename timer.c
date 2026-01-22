@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "timer.h"
 #include "ampproc.h"
+#include "keyboard.h"
 #include "adc.h"
 
 #include <util/delay.h>
@@ -102,6 +103,20 @@ ISR( TIMER2_COMPA_vect )
 		}
 	}
 
+
+	// Periodic 5mS timer
+	if( TMtick > 0 )
+	{
+		if( --TMtick == 0 )
+		{
+			// Timer expires, set flag
+			// sema |= SMTICK;
+			AMPproc();
+			TMtick = 5;
+		}
+	}
+
+
 	/* Refresh speed every 20mS */
 	if( (-- OSALCTR) == 0 )
 	{
@@ -113,19 +128,15 @@ ISR( TIMER2_COMPA_vect )
 		{
 			TMsec = 50;				// Prescale to 1 Second
 
-                        if( TMtimer[0] )			// Timer 0
-                        {
+			if( TMtimer[0] )
+			{
 				// Timer 0
 				if( --TMtimer[0] == 0 )
 				{
-					// User timer expired
-					// Set mFWD and mREF
-					mFWD = pFWD;
-					mREF = pREF;
+					// Nothing
 				}
 			}
 		}
-
 
 		// Fan control
 		//
@@ -140,7 +151,7 @@ ISR( TIMER2_COMPA_vect )
 
 			// Calculate the duty based on temperature
 			//
-			if( Temp > 550 ) 
+			if( Temp > 550 )
 			{
 				// Full speed
 				//
@@ -171,16 +182,6 @@ ISR( TIMER2_COMPA_vect )
 		}
 	}
 
-	// Periodic timer
-	if( TMtick > 0 )
-	{
-		if( --TMtick == 0 )
-		{
-			// Timer expires, set flag
-			sema |= SMTICK;
-			TMtick = 5;
-		}
-	}
 
 	// User delay timer
 	if( TMdelay )

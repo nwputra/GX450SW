@@ -31,6 +31,7 @@ volatile unsigned char	TMtimer[1];
 volatile unsigned int 	TMtick;
 volatile unsigned int 	TMdelay;
 volatile unsigned char 	TMsec;
+volatile unsigned char 	TMpmh;
 volatile unsigned char 	TMdtc;
 
 
@@ -69,6 +70,6 @@ unsigned int 		vBDT;
 float 			Rho;
 float 			SWR;
 float			Vdd;
-float			Temp;
+unsigned int		Temp;
 
 #endif

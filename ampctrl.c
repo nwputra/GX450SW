@@ -29,18 +29,17 @@
 
 
 /* Labels/Text arrays */
-//		ST02[]  PROGMEM = "  GX450-MK2 v2  ";
-const char      ST01[]  PROGMEM = "  HF AMPLIFIER  ";
+const char	ST01[]  PROGMEM = "  HF AMPLIFIER  ";
 const char	ST02[]  PROGMEM = "-*   3SETT3   *-";
-const char      ST03[]  PROGMEM = "F: ";
-const char      ST04[]  PROGMEM = " SWR";
-const char      ST05[]  PROGMEM = "R:";
-
-const char      ST06[]  PROGMEM = "TEMP";
+const char	ST03[]  PROGMEM = "F: ";
+const char	ST04[]  PROGMEM = " SWR";
+const char	ST05[]  PROGMEM = "R:";
+const char	ST06[]  PROGMEM = "TEMP";
 const char	ST07[]  PROGMEM = "OVERHEAT";
 const char	ST08[]  PROGMEM = "HIGH SWR";
 const char	ST09[]  PROGMEM = "OVER PWR";
 const char	ST10[]  PROGMEM = "        ";
+
 
 
 int main( )
@@ -53,7 +52,7 @@ int main( )
 	PORTB	= 0x10;				// Initial data, all LOW
 	DDRC	= 0x30;				// PORT C set SDA, SCL as outputs
 	PORTC	= 0x30;				// SDA, SCL = HIGH
-	DDRD	= 0x12;				// PORT D4, D1 (TXD) as outputs, others as inputs
+	DDRD	= 0x13;				// PORT D4, D1 (TXD), D0 (RXD) as outputs, others as inputs
 	PORTD	= 0xFC;				// Initial state is HIGH, except Fan control
 
 
@@ -115,7 +114,7 @@ int main( )
 	pINP 		= 0;
 	Rho		= 0.0;
 	SWR		= 1.0;
-	Temp 		= 33.1;
+	// Temp 	= 255;
 
 
 
@@ -147,7 +146,7 @@ int main( )
 	DScmd( 0x80 | 0x40 );				// Set DDRAM at second line
 	DSstrpr( (PGM_P)ST02 );
 
-	TMtimer[0] = 3;
+	TMtimer[0] = 2;
 	while( TMtimer[0] > 0 )
 	{
 		// Nothing
@@ -159,7 +158,37 @@ int main( )
 
 	while( 1 )
 	{
-		AMPproc();
+		if( ADstate == ADCRDY )
+		{
+			AMPcalc();
+		}
+
+		if( sema & SMTIME )
+		{
+			sema &= ~SMTIME;
+
+			// Timer for Power Meter Hold
+			// Count down only when current reading is less than held value
+			//
+			if( TMpmh )
+			{
+				if( --TMpmh == 0 )
+				{
+					// Release meter hold
+					//
+					mFWD = pFWD;
+					mREF = pREF;
+
+					//
+					// mark for update and rearm timer
+					sema |= SM2LCD;
+					TMpmh = 20;
+				}
+			}
+
+			// Display update 
+			AMPdsupd();
+		}
 	}
 }
 

@@ -44,6 +44,7 @@ typedef union {
 //
 //
 #define		DSRS		0x01			// Display RS bit
+#define		DSRW		0x02			// Display RW bit
 #define		DSEN		0x04			// Display EN bit
 #define		DSBL		0x08			// Display backlit
 
@@ -51,6 +52,9 @@ typedef union {
 //
 // PORTD definitions
 //
+//
+// FAN is using PD0 and PD1. TXD and RXD is not used here.
+// If Serial is used, FAN should be moved somewhere.
 //
 #define		DOWN_RST	7
 #define		UP_AUTO		6
@@ -133,7 +137,7 @@ extern unsigned int		vBDT;
 extern float 			Rho;
 extern float 			SWR;
 extern float			Vdd;
-extern float			Temp;
+extern unsigned int		Temp;
 
 extern const char		ST03[];
 extern const char		ST04[];
