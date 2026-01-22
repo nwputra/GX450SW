@@ -1,0 +1,86 @@
+RF Amplifier Controller
+=======================
+
+Features :
+
+- 6 Bands selector
+- Analog Power and SWR display
+- 16x2 LCD Display
+- Temperature Monitor
+- SWR Protection
+- Overheat Protection
+- ALC
+- Power calibration using lookup table
+- LED Operation indicators
+	- STBY 
+	- OPER
+	- ON AIR
+	- BAND 80/40/20
+
+
+
+Update 29 Dec 2023
+------------------
+FWD and REF linearization table is now in FLASH to accomodate more resolution.
+With drawbacks that calibration will have to rewrite the entire FLASH.
+
+FWD power is peak hold now and decay slowly.
+
+
+
+Update 30 July 2024
+-------------------
+Change the LCD Bar algorithm to make it faster update.
+Strip unnecessary codes.
+
+
+73 DE YB1NWP
+
+
+
+PTT --> INT0 --> TX1 --> timer delay --> TX2 -->
+
+Update 13-Sept-2024
+===================
+
+Fix RESET button not responsive when FAULT
+
+
+Update 07-Jan-2025
+==================
+
+Fix ADC Port change in GX450 Controller Board vX
+ADC0 = FWD
+ADC1 = REF
+ADC2 = Temp
+
+Rework on several design changes. Port D definition and IO expander functions
+
+
+Update 11-Feb-2025
+==================
+
+Add Fan control using TXD and RXD pins (define in header.h and ampctrl.c).
+Duty cycle is controlled using timer based on temperature reading at timer.c.
+
+Below 40C:
+        OPER : Rear fan runs at 50%, Front fan OFF
+        STBY : All fans OFF
+
+Above 40C and below 58C:
+        OPER : Both Front and Rear fans run between 50% to 90% duty cycle
+        STBY : same as above
+
+Above 58C:
+        OPER : Both Front and Read fans run at 100% duty cycle
+        STBY : same as above
+
+
+Update 11-Feb-2025
+==================
+
+Implement LCD Busy Flag and modification as M8 version to this M168 version.
+Unit is using M328 instead, serial number #2.
+
+
+
