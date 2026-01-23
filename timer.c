@@ -45,7 +45,8 @@ void TMtmr2init()
 	TMdelay	= 0;						// ...
 	TMtick	= 5;						// ...
 	TMsec	= 4;						// 1 S interval timer
-	TMdtc	= 0;						// Fan duty cycle
+	TMduty	= 0;						// Fan duty cycle
+	TMpmh	= 5;						// Set hold time 5*20mS = 100mS
 	TMtimer[0] = 0;						//
 }
 
@@ -97,10 +98,30 @@ ISR( TIMER2_COMPA_vect )
 	{
 		if( --TMdtc == 0 )
 		{
-			// Fan off
-			//
-			PORTD &= ~((1 << FFAN) | (1 << RFAN));
+			// Toggle duty between on and off
+			if( PORTD & (1 << FFAN) || (TMduty == 0) )
+			{
+				goto fanoff;
+			}
+			else
+			{
+				// Set on duty time
+				TMdtc = TMduty;
+
+				// Turn on fan
+				PORTD |= ((1 << FFAN) | (1 << RFAN));
+			}
 		}
+	}
+	else
+	{
+fanoff:
+		// Fan is on, now set off duty time
+		TMdtc = 45 - TMduty;
+
+		// Fan off
+		//
+		PORTD &= ~((1 << FFAN) | (1 << RFAN));
 	}
 
 
@@ -138,47 +159,22 @@ ISR( TIMER2_COMPA_vect )
 			}
 		}
 
-		// Fan control
+		// Calculate the duty based on temperature
 		//
-		if( PORTD & (1 << FFAN) )
+		if( Temp > 380 )
 		{
-			// Fan is on
+			// Make lowest duty is 10mS
+			// And max duty is = 40mS 
+			//
+			TMduty = 10 + ((Temp - 380) / 2);
+
+			// Limit the on duty
+			if( TMduty > 40 ) TMduty = 40;
 		}
 		else
 		{
-			// Fan is off
-			TMdtc = 0;
-
-			// Calculate the duty based on temperature
-			//
-			if( Temp > 550 )
-			{
-				// Full speed
-				//
-				TMdtc = 39;
-			}
-			else if( Temp > 380 )
-			{
-				TMdtc = 5 + ((Temp - 380) / 5);
-			}
-
-			if( TMdtc != 0 )
-			{
-				// Fan on
-				//
-				PORTD |= ((1 << FFAN) | (1 << RFAN));
-			}
-			else if( OSstate == OPER || OSstate == TX2 )
-			{
-				// Make rear fan 50% duty
-				// when temperature is below threshold
-				PORTD ^= (1 << RFAN);
-			}
-			else
-			{
-				// Make sure all fans are off
-				PORTD &= ~((1 << FFAN) | (1 << RFAN));
-			}
+			// Fan off
+			TMduty = 0;
 		}
 	}
 

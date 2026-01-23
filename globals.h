@@ -32,6 +32,7 @@ volatile unsigned int 	TMtick;
 volatile unsigned int 	TMdelay;
 volatile unsigned char 	TMsec;
 volatile unsigned char 	TMpmh;
+volatile unsigned char 	TMduty;
 volatile unsigned char 	TMdtc;
 
 
